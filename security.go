@@ -405,8 +405,10 @@ func (pe *File) parseSecurityDirectory(rva, size uint32) error {
 		var certValid bool
 		// Let's load the system root certs.
 		if !pe.opts.DisableCertValidation {
-			var certPool *x509.CertPool
-			if runtime.GOOS == "windows" {
+			certPool := pe.opts.CertPool
+			if certPool != nil {
+				// The caller's roots replace the system roots.
+			} else if runtime.GOOS == "windows" {
 				certPool, err = loadSystemRoots()
 			} else {
 				certPool, err = x509.SystemCertPool()
