@@ -5,6 +5,7 @@
 package pe
 
 import (
+	"crypto/x509"
 	"errors"
 	"os"
 
@@ -61,6 +62,12 @@ type Options struct {
 
 	// Disable certificate validation, by default (false).
 	DisableCertValidation bool
+
+	// Root certificates that signers and timestamp authorities must chain
+	// to. By default (nil), the system roots are used. On Linux and macOS
+	// those are the TLS roots, which lack most code signing and timestamp
+	// authority roots.
+	CertPool *x509.CertPool
 
 	// Disable signature validation, by default (false).
 	DisableSignatureValidation bool

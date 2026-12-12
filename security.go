@@ -63,7 +63,6 @@ var (
 	// header in the security directory is invalid.
 	ErrSecurityDataDirInvalid = errors.New(
 		`invalid certificate header in security directory`)
-
 )
 
 // CertificateSection represents the security directory of a PE file, which
@@ -406,8 +405,10 @@ func (pe *File) parseSecurityDirectory(rva, size uint32) error {
 		var certValid bool
 		// Let's load the system root certs.
 		if !pe.opts.DisableCertValidation {
-			var certPool *x509.CertPool
-			if runtime.GOOS == "windows" {
+			certPool := pe.opts.CertPool
+			if certPool != nil {
+				// The caller's roots replace the system roots.
+			} else if runtime.GOOS == "windows" {
 				certPool, err = loadSystemRoots()
 			} else {
 				certPool, err = x509.SystemCertPool()
@@ -435,7 +436,10 @@ func (pe *File) parseSecurityDirectory(rva, size uint32) error {
 		} else if !pe.opts.DisableSignatureValidation {
 			authentihash := pe.AuthentihashExt(signatureContent.HashFunction.New())
 			if len(authentihash) > 0 {
-				signatureValid = bytes.Equal(authentihash[0], signatureContent.HashResult) && certValid
+				signatureValid = bytes.Equal(authentihash[0], signatureContent.HashResult)
+				if !pe.opts.DisableCertValidation {
+					signatureValid = signatureValid && certValid
+				}
 			}
 		}
 
