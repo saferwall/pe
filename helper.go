@@ -142,7 +142,7 @@ func IsValidDosFilename(filename string) bool {
 func IsValidFunctionName(functionName string) bool {
 	alphabet := "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ"
 	numerals := "0123456789"
-	special := "_?@$()<>"
+	special := "_?@$()<>.%&:[]"
 	charset := alphabet + numerals + special
 	for _, c := range functionName {
 		if !strings.Contains(charset, string(c)) {

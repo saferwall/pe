@@ -92,3 +92,25 @@ func TestIsDriver(t *testing.T) {
 		})
 	}
 }
+
+func TestIsValidFunctionName(t *testing.T) {
+	tests := []struct {
+		in  string
+		out bool
+	}{
+		{"?Get@CRefPtr@@QAEPAXXZ", true},
+		{"__emutls_v._ZSt11__once_call", true},
+		{"@Sysutils@%TList__1$p7TObject%@Add$qqrx", true},
+		{"a&b", true},
+		{"W?foo$:bar[int]", true},
+		{"foo bar", false},
+		{"foo\x01", false},
+	}
+
+	for _, tt := range tests {
+		got := IsValidFunctionName(tt.in)
+		if got != tt.out {
+			t.Errorf("IsValidFunctionName(%q) got %v, want %v", tt.in, got, tt.out)
+		}
+	}
+}
