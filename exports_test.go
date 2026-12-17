@@ -5,6 +5,7 @@
 package pe
 
 import (
+	"os"
 	"testing"
 )
 
@@ -146,5 +147,52 @@ func TestExportDirectory(t *testing.T) {
 				}
 			}
 		})
+	}
+}
+
+func TestExportDirectoryNameCharset(t *testing.T) {
+	in := getAbsoluteFilePath("test/jobexec.dll")
+	data, err := os.ReadFile(in)
+	if err != nil {
+		t.Fatalf("ReadFile(%s) failed, reason: %v", in, err)
+	}
+	file, err := NewBytes(data, &Options{})
+	if err != nil {
+		t.Fatalf("NewBytes(%s) failed, reason: %v", in, err)
+	}
+	if err = file.Parse(); err != nil {
+		t.Fatalf("Parse(%s) failed, reason: %v", in, err)
+	}
+	nameOffset := file.GetOffsetFromRva(file.Export.Functions[1].NameRVA)
+
+	tests := []struct {
+		char  byte
+		named int
+	}{
+		// gcc exports names such as __emutls_v._ZSt11__once_call.
+		{'.', 4},
+		{0x01, 1},
+	}
+
+	for _, tt := range tests {
+		patched := append([]byte(nil), data...)
+		patched[nameOffset+1] = tt.char
+		file, err := NewBytes(patched, &Options{})
+		if err != nil {
+			t.Fatalf("NewBytes(%s) failed, reason: %v", in, err)
+		}
+		if err = file.Parse(); err != nil {
+			t.Fatalf("Parse(%s) failed, reason: %v", in, err)
+		}
+		named := 0
+		for _, fn := range file.Export.Functions {
+			if fn.Name != "" {
+				named++
+			}
+		}
+		if named != tt.named {
+			t.Errorf("named exports with %q in a name got %d, want %d",
+				tt.char, named, tt.named)
+		}
 	}
 }
