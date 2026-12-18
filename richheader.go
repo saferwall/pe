@@ -26,6 +26,9 @@ const (
 	// padding DWORDs are not equal to 0.
 	AnoPaddingDwordNotZero = "Rich header found: 3 leading padding DWORDs " +
 		"not found after DanS signature"
+
+	// AnoRichHeaderTooShort is reported when the decrypted rich header is too short.
+	AnoRichHeaderTooShort = "Rich header found: decrypted rich header is too short"
 )
 
 // CompID represents the `@comp.id` structure.
@@ -115,6 +118,11 @@ func (pe *File) ParseRichHeader() error {
 	// Reverse the decrypted rich header
 	for i, j := 0, len(decRichHeader)-1; i < j; i, j = i+1, j-1 {
 		decRichHeader[i], decRichHeader[j] = decRichHeader[j], decRichHeader[i]
+	}
+
+	if len(decRichHeader) < 3 {
+		pe.Anomalies = append(pe.Anomalies, AnoRichHeaderTooShort)
+		return nil
 	}
 
 	// After the `DanS` signature, there are some zero-padded In practice,

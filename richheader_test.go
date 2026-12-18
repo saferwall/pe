@@ -116,7 +116,7 @@ func TestParseRichHeader(t *testing.T) {
 			richHeader := file.RichHeader
 			if !reflect.DeepEqual(richHeader, tt.out.richHeader) {
 				t.Errorf("rich header test failed, got %v, want %v",
-				richHeader, tt.out)
+					richHeader, tt.out)
 			}
 
 			prodID := richHeader.CompIDs[tt.out.compIDIndex].ProdID
@@ -170,6 +170,37 @@ func TestRichHeaderHash(t *testing.T) {
 				t.Errorf("Authentihash(%s) got %v, want %v", tt.in, got, tt.out)
 			}
 
+		})
+	}
+}
+
+func TestRichHeaderAnomalies(t *testing.T) {
+
+	tests := []struct {
+		in      string
+		anomaly string
+	}{
+		{getAbsoluteFilePath("test/undersized_rich"),
+			AnoRichHeaderTooShort},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.in, func(t *testing.T) {
+			file, err := New(tt.in, &Options{})
+			if err != nil {
+				t.Fatalf("New(%s) failed, reason: %v", tt.in, err)
+			}
+			err = file.Parse()
+			if err != nil {
+				t.Fatalf("Parse(%s) failed, reason: %v", tt.in, err)
+			}
+
+			for _, anomaly := range file.Anomalies {
+				if anomaly == tt.anomaly {
+					return
+				}
+			}
+			t.Errorf("Anomaly was not reported: got %v, want %v", file.Anomalies, tt.anomaly)
 		})
 	}
 }
