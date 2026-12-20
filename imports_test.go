@@ -5,6 +5,8 @@
 package pe
 
 import (
+	"encoding/binary"
+	"os"
 	"reflect"
 	"testing"
 )
@@ -124,6 +126,61 @@ func TestImportDirectory(t *testing.T) {
 				t.Errorf("import function entry assertion failed, got %v, want %v", impFunc, tt.out.entry)
 			}
 		})
+	}
+}
+
+func TestImportDirectoryHonorsDeclaredSize(t *testing.T) {
+	file, err := New(getAbsoluteFilePath("test/kernel32.dll"), &Options{Fast: true})
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer file.Close()
+	if err := file.Parse(); err != nil {
+		t.Fatal(err)
+	}
+
+	var importRVA uint32
+	if file.Is64 {
+		importRVA = file.NtHeader.OptionalHeader.(ImageOptionalHeader64).
+			DataDirectory[ImageDirectoryEntryImport].VirtualAddress
+	} else {
+		importRVA = file.NtHeader.OptionalHeader.(ImageOptionalHeader32).
+			DataDirectory[ImageDirectoryEntryImport].VirtualAddress
+	}
+	if err := file.parseImportDirectory(importRVA, uint32(binary.Size(ImageImportDescriptor{}))); err != nil {
+		t.Fatal(err)
+	}
+	if got := len(file.Imports); got != 1 {
+		t.Fatalf("parsed %d import descriptors beyond the declared size of one", got)
+	}
+}
+
+func TestImportDirectorySkipsInvalidNameBeforeThunks(t *testing.T) {
+	data, err := os.ReadFile(getAbsoluteFilePath("test/kernel32.dll"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	file, err := NewBytes(data, &Options{Fast: true})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := file.Parse(); err != nil {
+		t.Fatal(err)
+	}
+	importRVA := file.NtHeader.OptionalHeader.(ImageOptionalHeader64).
+		DataDirectory[ImageDirectoryEntryImport].VirtualAddress
+	offset := file.GetOffsetFromRva(importRVA)
+	// Clear the DLL name and both thunk pointers in the first descriptor.
+	// The descriptor should be skipped before its broken thunk tables are read.
+	binary.LittleEndian.PutUint32(data[offset:], 0)
+	binary.LittleEndian.PutUint32(data[offset+12:], 0)
+	binary.LittleEndian.PutUint32(data[offset+16:], 0)
+
+	if err := file.parseImportDirectory(importRVA, uint32(binary.Size(ImageImportDescriptor{}))); err != nil {
+		t.Fatal(err)
+	}
+	if len(file.Imports) != 0 {
+		t.Fatalf("parsed %d imports from a descriptor with no DLL name", len(file.Imports))
 	}
 }
 

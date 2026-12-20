@@ -23,6 +23,7 @@ const (
 	addressMask64        = uint64(0x7fffffffffffffff)
 	maxDllLength         = 0x200
 	maxImportNameLength  = 0x200
+	maxImportDescriptors = 1024
 )
 
 var (
@@ -142,11 +143,22 @@ type Import struct {
 }
 
 func (pe *File) parseImportDirectory(rva, size uint32) (err error) {
+	importDescSize := uint32(binary.Size(ImageImportDescriptor{}))
+	// 959dc6b10e55581ca42c0030deab879a833de1cf7b3ad8084508d1ce1464d849
+	// declares 140 bytes of imports but repeats descriptors with empty DLL names
+	// beyond that range, exhausting memory when parsed until a null descriptor.
+	maxDescriptors := size / importDescSize
+	if size == 0 {
+		// Some files omit the directory size. Still bound parsing by the file.
+		maxDescriptors = pe.size / importDescSize
+	}
+	if maxDescriptors > maxImportDescriptors {
+		maxDescriptors = maxImportDescriptors
+	}
 
-	for {
+	for i := uint32(0); i < maxDescriptors; i++ {
 		importDesc := ImageImportDescriptor{}
 		fileOffset := pe.GetOffsetFromRva(rva)
-		importDescSize := uint32(binary.Size(importDesc))
 		err := pe.structUnpack(&importDesc, fileOffset, importDescSize)
 
 		// If the RVA is invalid all would blow up. Some EXEs seem to be
@@ -161,6 +173,10 @@ func (pe *File) parseImportDirectory(rva, size uint32) (err error) {
 		}
 
 		rva += importDescSize
+		dllName := pe.getStringAtRVA(importDesc.Name, maxDllLength)
+		if len(dllName) == 0 || !IsValidDosFilename(dllName) {
+			continue
+		}
 
 		// If the array of thunks is somewhere earlier than the import
 		// descriptor we can set a maximum length for the array. Otherwise
@@ -185,12 +201,6 @@ func (pe *File) parseImportDirectory(rva, size uint32) (err error) {
 		}
 		if err != nil {
 			return err
-		}
-
-		dllName := pe.getStringAtRVA(importDesc.Name, maxDllLength)
-		if !IsValidDosFilename(dllName) {
-			dllName = "*invalid*"
-			continue
 		}
 
 		pe.Imports = append(pe.Imports, Import{
