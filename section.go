@@ -454,6 +454,9 @@ func (section *Section) Data(start, length uint32, pe *File) []byte {
 	// PointerToRawData is not adjusted here as we might want to read any possible
 	// extra bytes that might get cut off by aligning the start (and hence cutting
 	// something off the end)
+	// 956f2dbe0646d8f4cb1a765023caebef7d62904419d894cdec5d6aa2940e583f
+	// has a raw section size that wrapped a 32-bit end offset and caused a
+	// slice bounds panic during entropy calculation.
 	sectionEnd := uint64(section.Header.PointerToRawData) + uint64(section.Header.SizeOfRawData)
 	if end > sectionEnd {
 		end = sectionEnd
