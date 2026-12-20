@@ -280,7 +280,7 @@ func (pe *File) ParseSectionHeader() (err error) {
 			countErr++
 		}
 
-		if secHeader.SizeOfRawData+secHeader.PointerToRawData > pe.size {
+		if uint64(secHeader.SizeOfRawData)+uint64(secHeader.PointerToRawData) > uint64(pe.size) {
 			pe.Anomalies = append(pe.Anomalies, "Section `"+secName+
 				"` SizeOfRawData is larger than file")
 			countErr++
@@ -430,34 +430,41 @@ func (section *Section) Data(start, length uint32, pe *File) []byte {
 	virtualAddressAdj := pe.adjustSectionAlignment(
 		section.Header.VirtualAddress)
 
-	var offset uint32
+	var offset uint64
 	if start == 0 {
-		offset = pointerToRawDataAdj
+		offset = uint64(pointerToRawDataAdj)
 	} else {
-		offset = (start - virtualAddressAdj) + pointerToRawDataAdj
+		if start < virtualAddressAdj {
+			return nil
+		}
+		offset = uint64(start-virtualAddressAdj) + uint64(pointerToRawDataAdj)
 	}
 
-	if offset > pe.size {
+	if offset >= uint64(pe.size) {
 		return nil
 	}
 
-	var end uint32
+	var end uint64
 	if length != 0 {
-		end = offset + length
+		end = offset + uint64(length)
 	} else {
-		end = offset + section.Header.SizeOfRawData
+		end = offset + uint64(section.Header.SizeOfRawData)
 	}
 
 	// PointerToRawData is not adjusted here as we might want to read any possible
 	// extra bytes that might get cut off by aligning the start (and hence cutting
 	// something off the end)
-	if end > section.Header.PointerToRawData+section.Header.SizeOfRawData &&
-		section.Header.PointerToRawData+section.Header.SizeOfRawData > offset {
-		end = section.Header.PointerToRawData + section.Header.SizeOfRawData
+	sectionEnd := uint64(section.Header.PointerToRawData) + uint64(section.Header.SizeOfRawData)
+	if end > sectionEnd {
+		end = sectionEnd
 	}
 
-	if end > pe.size {
-		end = pe.size
+	if end > uint64(pe.size) {
+		end = uint64(pe.size)
+	}
+
+	if end <= offset {
+		return nil
 	}
 
 	return pe.data[offset:end]
