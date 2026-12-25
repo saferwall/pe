@@ -673,12 +673,18 @@ func (pe *File) ReadBytesAtOffset(offset, size uint32) ([]byte, error) {
 
 // DecodeUTF16String decodes the UTF16 string from the byte slice.
 func DecodeUTF16String(b []byte) (string, error) {
-	n := bytes.Index(b, []byte{0, 0})
+	// Look for the NUL terminator one 2-byte character at a time: two zero
+	// bytes in a row can also belong to two different characters. Without a
+	// terminator, the string ends with the buffer.
+	n := 0
+	for n+1 < len(b) && (b[n] != 0 || b[n+1] != 0) {
+		n += 2
+	}
 	if n == 0 {
 		return "", nil
 	}
 	decoder := unicode.UTF16(unicode.LittleEndian, unicode.UseBOM).NewDecoder()
-	s, err := decoder.Bytes(b[0 : n+1])
+	s, err := decoder.Bytes(b[:n])
 	if err != nil {
 		return "", err
 	}
