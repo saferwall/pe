@@ -11,6 +11,18 @@ import (
 	"testing"
 )
 
+func TestARM64MachineNames(t *testing.T) {
+	for machine, want := range map[ImageFileHeaderMachineType]string{
+		0xaa64: "ARM64 little endian",
+		0xa641: "ARM64EC",
+		0xa64e: "ARM64X",
+	} {
+		if got := machine.String(); got != want {
+			t.Errorf("machine %#x: got %q, want %q", uint16(machine), got, want)
+		}
+	}
+}
+
 func TestParseNtHeaderNE(t *testing.T) {
 
 	tests := []struct {
