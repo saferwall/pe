@@ -14,6 +14,19 @@ type TestDebugIn struct {
 	index    int // debug entry index
 }
 
+func TestDebugDirectoryTypeNames(t *testing.T) {
+	for typ, want := range map[ImageDebugDirectoryType]string{
+		11:     "CLSID",
+		17:     "Embedded Portable PDB",
+		19:     "PDB Checksum",
+		0xffff: "?",
+	} {
+		if got := typ.String(); got != want {
+			t.Errorf("debug directory type %d: got %q, want %q", typ, got, want)
+		}
+	}
+}
+
 func TestDebugDirectoryCodeView(t *testing.T) {
 
 	type TestCodeView struct {
