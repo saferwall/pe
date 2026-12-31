@@ -66,6 +66,12 @@ const (
 	// PE determinism or reproducibility.
 	ImageDebugTypeRepro = 16
 
+	// Embedded portable program database.
+	ImageDebugTypeEmbeddedPortablePDB = 17
+
+	// Checksum of the associated symbol file.
+	ImageDebugTypePDBChecksum = 19
+
 	// Extended DLL characteristics bits.
 	ImageDebugTypeExDllCharacteristics = 20
 )
@@ -708,11 +714,14 @@ func (t ImageDebugDirectoryType) String() string {
 		ImageDebugTypeOMAPFromSrc:          "OMAP From Src",
 		ImageDebugTypeBorland:              "Borland",
 		ImageDebugTypeReserved:             "Reserved",
+		ImageDebugTypeCLSID:                "CLSID",
 		ImageDebugTypeVCFeature:            "VC Feature",
 		ImageDebugTypePOGO:                 "POGO",
 		ImageDebugTypeILTCG:                "iLTCG",
 		ImageDebugTypeMPX:                  "MPX",
 		ImageDebugTypeRepro:                "REPRO",
+		ImageDebugTypeEmbeddedPortablePDB:  "Embedded Portable PDB",
+		ImageDebugTypePDBChecksum:          "PDB Checksum",
 		ImageDebugTypeExDllCharacteristics: "Ex.DLL Characteristics",
 	}
 
