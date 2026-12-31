@@ -50,6 +50,15 @@ func TestNtHeaderMachineType(t *testing.T) {
 			ImageFileHeaderMachineType(0x8664), "x64",
 		},
 		{
+			ImageFileHeaderMachineType(0xaa64), "ARM64 little endian",
+		},
+		{
+			ImageFileHeaderMachineType(0xa641), "ARM64EC",
+		},
+		{
+			ImageFileHeaderMachineType(0xa64e), "ARM64X",
+		},
+		{
 			ImageFileHeaderMachineType(0xffff), "?",
 		},
 	}
