@@ -114,3 +114,29 @@ func TestIsValidFunctionName(t *testing.T) {
 		}
 	}
 }
+
+func TestDecodeUTF16String(t *testing.T) {
+	tests := []struct {
+		name string
+		in   string
+		out  string
+	}{
+		{"ascii", "P\x00E\x00\x00\x00", "PE"},
+		{"empty", "\x00\x00", ""},
+		{"stops at the terminator", "P\x00\x00\x00E\x00", "P"},
+		{"no terminator", "P\x00E\x00", "PE"},
+		{"low byte of the second character is zero", "Q\x00\x00\x5F\xD1\x53\x00\x00", "Q开发"},
+		{"last character is not latin", "\x3C\x04\x00\x00", "м"},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			got, err := DecodeUTF16String([]byte(tt.in))
+			if err != nil {
+				t.Fatalf("DecodeUTF16String(%q) failed, reason: %v", tt.in, err)
+			}
+			if got != tt.out {
+				t.Errorf("DecodeUTF16String(%q) got %q, want %q", tt.in, got, tt.out)
+			}
+		})
+	}
+}
