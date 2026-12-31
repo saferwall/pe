@@ -464,11 +464,11 @@ func (pe *File) parseUnwindInfo(unwindInfo uint32) UnwindInfo {
 	// The next byte
 	ui.CountOfCodes = uint8(v & 0xff0000 >> 16)
 
-	// The next 4 bits
-	ui.FrameRegister = uint8(v & 0xf00000 >> 24)
+	// The low 4 bits of the last byte.
+	ui.FrameRegister = uint8(v & 0xf000000 >> 24)
 
-	// The next 4 bits.
-	ui.FrameOffset = uint8(v&0xf0000000>>28) * 6
+	// The high 4 bits of the last byte.
+	ui.FrameOffset = uint8(v & 0xf0000000 >> 28)
 
 	// Each unwind code struct is 2 bytes wide.
 	offset += 4
