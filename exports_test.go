@@ -68,6 +68,31 @@ func TestExportDirectory(t *testing.T) {
 				},
 			},
 		},
+		{
+			// Exports 4 functions by name and the rest by ordinal only.
+			// AddressOfNames lies near the end of .rdata, so the ordinal-only
+			// exports must be bounded by AddressOfFunctions instead.
+			getAbsoluteFilePath("test/mfc40u.dll"),
+			TestExport{
+				entryCount: 5517,
+				entryIndex: 4,
+				name:       "MFC40u.DLL",
+				imgExpDir: ImageExportDirectory{
+					TimeDateStamp:         0x31e4712e,
+					Name:                  0xc2d08,
+					Base:                  0x1,
+					NumberOfFunctions:     0x169e,
+					NumberOfNames:         0x4,
+					AddressOfFunctions:    0xbd278,
+					AddressOfNames:        0xc2cf0,
+					AddressOfNameOrdinals: 0xc2d00,
+				},
+				expFunc: ExportFunction{
+					Ordinal:     0x100,
+					FunctionRVA: 0x48db6,
+				},
+			},
+		},
 		// {
 		// 	// TODO: ThreadSanitizer failed to allocate 0x000048000000 (1207959552) in Github CI
 		// 	getAbsoluteFilePath("test/0b1d3d3664915577ab9a32188d29bbf3542b86c7b9ce333e245496c3018819f1"),
