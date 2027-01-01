@@ -68,6 +68,28 @@ func TestExportDirectory(t *testing.T) {
 				},
 			},
 		},
+		{
+			getAbsoluteFilePath("test/mfc40u.dll"),
+			TestExport{
+				entryCount: 5517,
+				entryIndex: 5516,
+				name:       "MFC40u.DLL",
+				imgExpDir: ImageExportDirectory{
+					TimeDateStamp:         0x31E4712E,
+					Name:                  0x000C2D08,
+					Base:                  0x1,
+					NumberOfFunctions:     0x169E,
+					NumberOfNames:         0x4,
+					AddressOfFunctions:    0x000BD278,
+					AddressOfNames:        0x000C2CF0,
+					AddressOfNameOrdinals: 0x000C2D00,
+				},
+				expFunc: ExportFunction{
+					Ordinal:     0x169E,
+					FunctionRVA: 0x00062EB6,
+				},
+			},
+		},
 		// {
 		// 	// TODO: ThreadSanitizer failed to allocate 0x000048000000 (1207959552) in Github CI
 		// 	getAbsoluteFilePath("test/0b1d3d3664915577ab9a32188d29bbf3542b86c7b9ce333e245496c3018819f1"),

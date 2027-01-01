@@ -259,7 +259,7 @@ func (pe *File) parseExportDirectory(rva, size uint32) error {
 	safetyBoundary = pe.size
 	if section != nil {
 		safetyBoundary = section.Header.VirtualAddress +
-			uint32(len(section.Data(0, 0, pe))) - exportDir.AddressOfNames
+			uint32(len(section.Data(0, 0, pe))) - exportDir.AddressOfFunctions
 	}
 	parsingFailed = false
 	ordinals := make(map[uint32]bool)
