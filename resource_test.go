@@ -177,6 +177,10 @@ func TestResourceLangString(t *testing.T) {
 			"Arabic (ar)",
 		},
 		{
+			ResourceLang(0x0004),
+			"Chinese (zh)",
+		},
+		{
 			ResourceLang(0xffff),
 			"?",
 		},
@@ -224,40 +228,100 @@ func TestResourceSubLangString(t *testing.T) {
 }
 
 func TestPrettyResourceLang(t *testing.T) {
-
-	type resourceLang struct {
-		lang    ResourceLang
-		subLang int
-	}
-
 	tests := []struct {
-		in  resourceLang
+		id  uint32
 		out string
 	}{
-		{
-			resourceLang{
-				lang:    LangEnglish,
-				subLang: 0x1,
-			},
-			"English United States (en-US)",
-		},
-		{
-			resourceLang{
-				lang:    ResourceLang(0xff),
-				subLang: 0x1,
-			},
-			"?",
-		},
+		{0x0409, "English United States (en-US)"},
+		{0x04FF, "?"},
+		{0x0004, "Chinese (Simplified) (zh-Hans)"},
+		{0x0404, "Chinese (Traditional) Taiwan (zh-TW)"},
+		{0x0804, "Chinese (Simplified) People's Republic Of China (zh-CN)"},
+		{0x0C04, "Chinese (Traditional) Hong Kong S.a.r. (zh-HK)"},
+		{0x1004, "Chinese (Simplified) Singapore (zh-SG)"},
+		{0x1404, "Chinese (Traditional) Macao S.a.r. (zh-MO)"},
+		{0x7804, "?"},
+		{0x7C04, "Chinese (Traditional) (zh-Hant)"},
+		{0x0414, "Norwegian (Bokmal) Norway (nb-NO)"},
+		{0x0814, "Norwegian (Nynorsk) Norway (nn-NO)"},
+		{0x0803, "Valencian Spain (ca-ESvalencia)"},
+		{0x081A, "Serbian (Latin) Serbia And Montenegro (Former) (sr-Latn-CS)"},
+		{0x0C1A, "Serbian (Cyrillic) Serbia And Montenegro (Former) (sr-Cyrl-CS)"},
+		{0x141A, "Bosnian (Latin) Bosnia And Herzegovina (bs-Latn-BA)"},
+		{0x181A, "Serbian (Latin) Bosnia And Herzegovina (sr-Latn-BA)"},
+		{0x1C1A, "Serbian (Cyrillic) Bosnia And Herzegovina (sr-Cyrl-BA)"},
+		{0x201A, "Bosnian (Cyrillic) Bosnia And Herzegovina (bs-Cyrl-BA)"},
+		{0x241A, "Serbian (Latin) Serbia (sr-Latn-RS)"},
+		{0x281A, "Serbian (Cyrillic) Serbia (sr-Cyrl-RS)"},
+		{0x2C1A, "Serbian (Latin) Montenegro (sr-Latn-ME)"},
+		{0x301A, "Serbian (Cyrillic) Montenegro (sr-Cyrl-ME)"},
+		{0x641A, "Bosnian (Cyrillic) (bs-Cyrl)"},
+		{0x681A, "Bosnian (Latin) (bs-Latn)"},
+		{0x6C1A, "Serbian (Cyrillic) (sr-Cyrl)"},
+		{0x701A, "Serbian (Latin) (sr-Latn)"},
+		{0x082C, "Azerbaijani (Cyrillic) Azerbaijan (az-Cyrl-AZ)"},
+		{0x742C, "Azerbaijani (Cyrillic) (az-Cyrl)"},
+		{0x082E, "Lower Sorbian Germany (dsb-DE)"},
+		{0x103B, "Sami (Lule) Norway (smj-NO)"},
+		{0x143B, "Sami (Lule) Sweden (smj-SE)"},
+		{0x183B, "Sami (Southern) Norway (sma-NO)"},
+		{0x1C3B, "Sami (Southern) Sweden (sma-SE)"},
+		{0x203B, "Sami (Skolt) Finland (sms-FI)"},
+		{0x243B, "Sami (Inari) Finland (smn-FI)"},
+		{0x0843, "Uzbek (Cyrillic) Uzbekistan (uz-Cyrl-UZ)"},
+		{0x7843, "Uzbek (Cyrillic) (uz-Cyrl)"},
+		{0x0C51, "Dzongkha Bhutan (dz-BT)"},
+		{0x0C13, "?"}, // previously Dzongkha under Dutch
+		{0x005C, "?"}, // previously Chinese under Cherokee
+		{0x084D, "?"}, // previously Azerbaijani under Assamese
+		{0x2023, "?"}, // previously Bosnian under Belarusian
+		{0x2891, "?"}, // previously Serbian under Scottish Gaelic
+		{0x0880, "?"}, // previously Uzbek under Uyghur
 	}
 
 	for _, tt := range tests {
-		t.Run(tt.out, func(t *testing.T) {
+		got := PrettyResourceLang(ResourceLang(tt.id&0x3ff), int(tt.id>>10))
+		if got != tt.out {
+			t.Errorf("LANGID 0x%04x: got %q, want %q", tt.id, got, tt.out)
+		}
+	}
 
-			prettyRsrcLang := PrettyResourceLang(tt.in.lang, tt.in.subLang)
-			if prettyRsrcLang != tt.out {
-				t.Fatalf("pretty resource language failed, got %v, want %v",
-					prettyRsrcLang, tt.out)
+	// Existing exported full-LCID constant still works when passed directly.
+	if got := PrettyResourceLang(LangChineseSimplified, 0x2); got != "Chinese (Simplified) People's Republic Of China (zh-CN)" {
+		t.Errorf("LangChineseSimplified/0x2: got %q", got)
+	}
+}
+
+func TestPrettyResourceLangFromPE(t *testing.T) {
+	file, err := New(getAbsoluteFilePath("test/PSCRIPT5.DLL"), &Options{})
+	if err != nil {
+		t.Fatalf("New failed: %v", err)
+	}
+	if err := file.Parse(); err != nil {
+		t.Fatalf("Parse failed: %v", err)
+	}
+
+	want := map[uint32]string{
+		0x0404: "Chinese (Traditional) Taiwan (zh-TW)",
+		0x0804: "Chinese (Simplified) People's Republic Of China (zh-CN)",
+		0x0414: "Norwegian (Bokmal) Norway (nb-NO)",
+	}
+	got := make(map[uint32]string)
+	for _, typeEntry := range file.Resources.Entries {
+		if typeEntry.ID != VersionResourceType {
+			continue
+		}
+		for _, nameEntry := range typeEntry.Directory.Entries {
+			for _, langEntry := range nameEntry.Directory.Entries {
+				if _, ok := want[langEntry.ID]; ok {
+					got[langEntry.ID] = PrettyResourceLang(langEntry.Data.Lang, int(langEntry.Data.SubLang))
+				}
 			}
-		})
+		}
+	}
+	for id, w := range want {
+		if got[id] != w {
+			t.Errorf("LANGID 0x%04x: got %q, want %q", id, got[id], w)
+		}
 	}
 }

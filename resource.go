@@ -1248,6 +1248,7 @@ func (lang ResourceLang) String() string {
 		LangCatalan:           "Catalan (ca)",
 		LangCentralKurdish:    "Central Kurdish (ku)",
 		LangCherokee:          "Cherokee (chr)",
+		0x0004:                "Chinese (zh)", // LANG_CHINESE
 		LangChineseSimplified: "Chinese (Simplified) (zh)",
 		LangCorsican:          "Corsican (co)",
 		LangCroatian:          "Croatian (hr)",
@@ -1707,11 +1708,11 @@ func PrettyResourceLang(lang ResourceLang, subLang int) string {
 			0x1: SubLangArmenianArmenia,
 		},
 		LangAssamese: {
-			0x1:  SubLangAssameseIndia,
-			0x1d: SubLangAzerbaijaniCyrillic,
-			0x2:  SubLangAzerbaijaniCyrillicAzerbaijan,
+			0x1: SubLangAssameseIndia,
 		},
 		LangAzerbaijaniLatin: {
+			0x1d: SubLangAzerbaijaniCyrillic,
+			0x2:  SubLangAzerbaijaniCyrillicAzerbaijan,
 			0x1e: SubLangAzerbaijaniLatin,
 			0x1:  SubLangAzerbaijaniLatinAzerbaijan,
 		},
@@ -1726,10 +1727,7 @@ func PrettyResourceLang(lang ResourceLang, subLang int) string {
 			0x1: SubLangBasqueSpain,
 		},
 		LangBelarusian: {
-			0x1:  SubLangBelarusianBelarus,
-			0x19: SubLangBosnianCyrillic,
-			0x8:  SubLangBosnianCyrillicBosniaAndHerzegovina,
-			0x1a: SubLangBosnianLatin,
+			0x1: SubLangBelarusianBelarus,
 		},
 		LangBosnianLatin: {
 			0x5: SubLangBosnianLatinBosniaAndHerzegovina,
@@ -1745,6 +1743,7 @@ func PrettyResourceLang(lang ResourceLang, subLang int) string {
 		},
 		LangCatalan: {
 			0x1: SubLangCatalanSpain,
+			0x2: SubLangValencianSpain,
 		},
 		LangCentralKurdish: {
 			0x1f: SubLangCentralKurdish,
@@ -1753,7 +1752,15 @@ func PrettyResourceLang(lang ResourceLang, subLang int) string {
 		LangCherokee: {
 			0x1f: SubLangCherokee,
 			0x1:  SubLangCherokeeUnitedStates,
+		},
+		0x0004: { // LANG_CHINESE
 			0x0:  SubLangChineseSimplified,
+			0x1:  SubLangChineseTraditionalTaiwan,
+			0x2:  SubLangChineseSimplifiedPeoplesRepublicOfChina,
+			0x3:  SubLangChineseTraditionalHongKongSar,
+			0x4:  SubLangChineseSimplifiedSingapore,
+			0x5:  SubLangChineseTraditionalMacaoSar,
+			0x1f: SubLangChineseTraditional,
 		},
 		LangChineseSimplified: {
 			0x2:  SubLangChineseSimplifiedPeoplesRepublicOfChina,
@@ -1767,8 +1774,22 @@ func PrettyResourceLang(lang ResourceLang, subLang int) string {
 			0x1: SubLangCorsicanFrance,
 		},
 		LangCroatian: {
-			0x1: SubLangCroatianCroatia,
-			0x4: SubLangCroatianLatinBosniaAndHerzegovina,
+			0x1:  SubLangCroatianCroatia,
+			0x2:  SubLangSerbianLatinSerbiaAndMontenegroFormer,
+			0x3:  SubLangSerbianCyrillicSerbiaAndMontenegroFormer,
+			0x4:  SubLangCroatianLatinBosniaAndHerzegovina,
+			0x5:  SubLangBosnianLatinBosniaAndHerzegovina,
+			0x6:  SubLangSerbianLatinBosniaAndHerzegovina,
+			0x7:  SubLangSerbianCyrillicBosniaAndHerzegovina,
+			0x8:  SubLangBosnianCyrillicBosniaAndHerzegovina,
+			0x9:  SubLangSerbianLatinSerbia,
+			0xa:  SubLangSerbianCyrillicSerbia,
+			0xb:  SubLangSerbianLatinMontenegro,
+			0xc:  SubLangSerbianCyrillicMontenegro,
+			0x19: SubLangBosnianCyrillic,
+			0x1a: SubLangBosnianLatin,
+			0x1b: SubLangSerbianCyrillic,
+			0x1c: SubLangSerbianLatin,
 		},
 		LangCzech: {
 			0x1: SubLangCzechCzechRepublic,
@@ -1785,7 +1806,6 @@ func PrettyResourceLang(lang ResourceLang, subLang int) string {
 		LangDutch: {
 			0x2: SubLangDutchBelgium,
 			0x1: SubLangDutchNetherlands,
-			0x3: SubLangDzongkhaBhutan,
 		},
 		LangEnglish: {
 			0x3:  SubLangEnglishAustralia,
@@ -1994,7 +2014,10 @@ func PrettyResourceLang(lang ResourceLang, subLang int) string {
 			0x2: SubLangNepaliIndia,
 			0x1: SubLangNepaliNepal,
 		},
-		LangNorwegianBokmalNo: {},
+		LangNorwegianBokmalNo: {
+			0x1: SubLangNorwegianBokmalNorway,
+			0x2: SubLangNorwegianNynorskNorway,
+		},
 		LangNorwegianBokmal: {
 			0x1: SubLangNorwegianBokmalNorway,
 		},
@@ -2058,6 +2081,12 @@ func PrettyResourceLang(lang ResourceLang, subLang int) string {
 			0x3: SubLangSamiNorthernFinland,
 			0x1: SubLangSamiNorthernNorway,
 			0x2: SubLangSamiNorthernSweden,
+			0x4: SubLangSamiLuleNorway,
+			0x5: SubLangSamiLuleSweden,
+			0x6: SubLangSamiSouthernNorway,
+			0x7: SubLangSamiSouthernSweden,
+			0x8: SubLangSamiSkoltFinland,
+			0x9: SubLangSamiInariFinland,
 		},
 		LangSamiSkolt: {
 			0x8: SubLangSamiSkoltFinland,
@@ -2070,13 +2099,7 @@ func PrettyResourceLang(lang ResourceLang, subLang int) string {
 			0x1: SubLangSanskritIndia,
 		},
 		LangScottishGaelic: {
-			0x1:  SubLangScottishGaelicUnitedKingdom,
-			0x1b: SubLangSerbianCyrillic,
-			0x7:  SubLangSerbianCyrillicBosniaAndHerzegovina,
-			0xc:  SubLangSerbianCyrillicMontenegro,
-			0xa:  SubLangSerbianCyrillicSerbia,
-			0x3:  SubLangSerbianCyrillicSerbiaAndMontenegroFormer,
-			0x1c: SubLangSerbianLatin,
+			0x1: SubLangScottishGaelicUnitedKingdom,
 		},
 		LangSerbianLatin: {
 			0x6: SubLangSerbianLatinBosniaAndHerzegovina,
@@ -2165,6 +2188,7 @@ func PrettyResourceLang(lang ResourceLang, subLang int) string {
 		},
 		LangTibetan: {
 			0x1: SubLangTibetanPeoplesRepublicOfChina,
+			0x3: SubLangDzongkhaBhutan,
 		},
 		LangTigrinya: {
 			0x2: SubLangTigrinyaEritrea,
@@ -2184,20 +2208,20 @@ func PrettyResourceLang(lang ResourceLang, subLang int) string {
 		},
 		LangUpperSorbian: {
 			0x1: SubLangUpperSorbianGermany,
+			0x2: SubLangLowerSorbianGermany,
 		},
 		LangUrdu: {
 			0x2: SubLangUrduIndia,
 			0x1: SubLangUrduIslamicRepublicOfPakistan,
 		},
 		LangUyghur: {
-			0x1:  SubLangUyghurPeoplesRepublicOfChina,
-			0x1e: SubLangUzbekCyrillic,
-			0x2:  SubLangUzbekCyrillicUzbekistan,
+			0x1: SubLangUyghurPeoplesRepublicOfChina,
 		},
 		LangUzbekLatin: {
+			0x1e: SubLangUzbekCyrillic,
+			0x2:  SubLangUzbekCyrillicUzbekistan,
 			0x1f: SubLangUzbekLatin,
 			0x1:  SubLangUzbekLatinUzbekistan,
-			0x2:  SubLangValencianSpain,
 		},
 		LangVenda: {
 			0x1: SubLangVendaSouthAfrica,
